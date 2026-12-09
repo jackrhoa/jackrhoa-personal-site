@@ -21,6 +21,12 @@
       "migrations_dir": "migrations"
     }
   ],
+  "vpc_services": [
+    {
+      "binding": "NTFY_VPC",
+      "service_id": "01a25c1f-a20b-7e13-b2ea-d18e3aad41e5"
+    }
+  ],
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "none"

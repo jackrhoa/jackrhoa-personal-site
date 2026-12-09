@@ -107,13 +107,18 @@ export function describeUnlock(d: UnlockDetails): string {
   ].join('\n');
 }
 
-export async function notifyUnlock(d: UnlockDetails, ntfyUrl: string, ntfyToken?: string): Promise<void> {
+export interface Fetcher {
+  fetch: (input: string, init: RequestInit) => Promise<Response>;
+}
+
+export async function notifyUnlock(d: UnlockDetails, ntfyUrl: string, ntfyToken?: string, via?: Fetcher): Promise<void> {
   const headers: Record<string, string> = {
     Title: 'Email Revealed',
     Tags: 'unlock',
   };
   if (ntfyToken) headers.Authorization = `Bearer ${ntfyToken}`;
-  const resp = await fetch(ntfyUrl, { method: 'POST', headers, body: describeUnlock(d) });
+  const init: RequestInit = { method: 'POST', headers, body: describeUnlock(d) };
+  const resp = await (via ? via.fetch(ntfyUrl, init) : fetch(ntfyUrl, init));
   if (!resp.ok) throw new Error(`ntfy responded ${resp.status}: ${(await resp.text()).slice(0, 200)}`);
 }
 

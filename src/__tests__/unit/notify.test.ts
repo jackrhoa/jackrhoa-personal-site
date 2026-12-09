@@ -51,6 +51,24 @@ describe('unlock notification', () => {
     expect((init.headers as Record<string, string>).Tags).toBe('unlock');
   });
 
+  it('sends through the VPC binding instead of the public internet when given', async () => {
+    const globalFetch = vi.fn(async () => new Response('ok'));
+    vi.stubGlobal('fetch', globalFetch);
+    const vpcFetch = vi.fn(async () => new Response('ok'));
+    await notifyUnlock(unlockDetails(visitor(), { method: 'turnstile' }), 'http://localhost/alerts', 'tk_abc', { fetch: vpcFetch });
+    expect(globalFetch).not.toHaveBeenCalled();
+    const [url, init] = vpcFetch.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('http://localhost/alerts');
+    expect(init.method).toBe('POST');
+    expect((init.headers as Record<string, string>).Authorization).toBe('Bearer tk_abc');
+    expect(String(init.body)).toContain('Method: Cloudflare Turnstile');
+  });
+
+  it('throws with the status when ntfy rejects a VPC request', async () => {
+    const vpcFetch = vi.fn(async () => new Response('forbidden', { status: 403 }));
+    await expect(notifyUnlock(unlockDetails(visitor(), { method: 'turnstile' }), 'http://localhost/alerts', 'tk_abc', { fetch: vpcFetch })).rejects.toThrow('ntfy responded 403: forbidden');
+  });
+
   it('records every detail as a row', async () => {
     const run = vi.fn(async () => ({}));
     const bind = vi.fn(() => ({ run }));

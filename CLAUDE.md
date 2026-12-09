@@ -14,7 +14,7 @@ New routes must be added to both `src/main.tsx` and `SPA_ROUTES` in `src/worker.
 - Local dev: copy `.dev.vars.example` to `.dev.vars` (Turnstile always-pass test keys)
 
 ## Unlock notifications and log
-- `src/notify.ts`: on every successful reveal the worker (in `waitUntil`, never blocking the response) sends an ntfy push (`NTFY_URL` secret, optional `NTFY_TOKEN`) and inserts a row into D1 (`UNLOCKS_DB` binding, table `unlocks` from `migrations/`)
+- `src/notify.ts`: on every successful reveal the worker (in `waitUntil`, never blocking the response) sends an ntfy push (`NTFY_URL` secret, optional `NTFY_TOKEN`; optional `NTFY_VPC` Workers VPC binding to reach the self-hosted ntfy through the `home` tunnel with no public hostname; without the binding it falls back to a public `fetch`. The VPC service and tunnel live in the `jackrhoa/infra` repo) and inserts a row into D1 (`UNLOCKS_DB` binding, table `unlocks` from `migrations/`)
 - Each is skipped when its secret/binding is missing. Rows contain IP, location and user agent: treat as personal data
 - D1 database is created in `infra/d1.tf`; apply migrations with `pnpm wrangler d1 migrations apply jackrhoa-unlocks --remote`
 
